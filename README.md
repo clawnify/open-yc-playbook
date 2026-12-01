@@ -4,6 +4,8 @@
 
 [![Deploy with Clawnify](https://app.clawnify.com/deploy-button.svg)](https://app.clawnify.com/deploy?repo=clawnify/open-yc-playbook)
 
+Part of the [Clawnify v1 library](https://www.clawnify.com/v1/startup-growth-playbook?utm_source=github&utm_medium=readme&utm_campaign=open-yc-playbook): working internal apps you add to your workspace and adapt to your business.
+
 Get your first 100 customers with the **YC (Y Combinator) growth playbook**, run as a
 go-to-market **war room** a team can actually execute — seven plays over one shared
 pipeline, with a single weekly growth number on top. Built as a
