@@ -2,7 +2,6 @@ import { useEffect } from "preact/hooks";
 import { AppNav, reportLocation, type AppNavGroup } from "@clawnify/app/client";
 import { MissionContext } from "./context";
 import { useMissionState } from "./hooks/use-mission";
-import { Sidebar } from "./components/sidebar";
 import { Standup } from "./components/standup";
 import { PlayBoard } from "./components/play-board";
 import { SettingsPanel } from "./components/settings-panel";
@@ -25,7 +24,7 @@ export function App() {
     { items: [
       { id: "standup", label: "Standup", icon: "layout-dashboard", href: "/", home: true },
       ...PLAYS.map((p) => ({
-        id: p.name, label: p.label, icon: NAV_ICONS[p.name], href: `/?view=${p.name}`,
+        id: p.name, label: p.label, icon: p.icon, color: p.color, href: `/?view=${p.name}`,
         count: state.stats?.plays[p.name]?.total ?? 0,
       })),
     ] },
@@ -34,12 +33,12 @@ export function App() {
 
   return (
     <MissionContext.Provider value={state}>
+      {/* One <AppNav>: inside Clawnify the dashboard draws this navigation, and
+          anywhere else the SDK draws it as the app's sidebar (a rail at 768px
+          and up, a strip above the page below it). */}
       <div class="layout">
-        {/* One <AppNav>: inside Clawnify the dashboard draws this navigation,
-            and anywhere else the playbook's own sidebar does. */}
         <AppNav title="YC Playbook" icon="target" active={state.view} groups={hostNav}
-          onNavigate={(item) => state.setView(item.id)}
-          standalone={({ card }) => <Sidebar card={card} />} />
+          onNavigate={(item) => state.setView(item.id)} />
         <main class="main-content">
           {state.view === "standup" && <Standup />}
           {state.view === "settings" && <SettingsPanel />}
@@ -50,14 +49,3 @@ export function App() {
     </MissionContext.Provider>
   );
 }
-
-// Dashboard sidebar glyphs (the dashboard draws only its shared icon set).
-const NAV_ICONS: Record<string, string> = {
-  launches: "zap",
-  backlinks: "link",
-  prospects: "send",
-  creators: "video",
-  content_posts: "play",
-  communities: "users",
-  trends: "activity",
-};

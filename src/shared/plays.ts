@@ -9,6 +9,8 @@
  * both ends light up (the matching table must exist in schema.sql).
  */
 
+import type { NavColor, TileIconName } from "@clawnify/app/client";
+
 export type FieldKind = "text" | "int" | "real";
 
 export interface Field {
@@ -29,8 +31,8 @@ export interface Play {
   n: number; // play number (1-7)
   title: string; // the YC play name
   blurb: string; // one-line description of the play
-  icon: string; // lucide-preact icon name (resolved client-side)
-  color: string;
+  icon: TileIconName; // glyph from the platform's icon set, drawn in the nav and on the play's tile
+  color: NavColor; // the play's tile colour, the same in this app's nav and the Clawnify sidebar
   defaultSort: string;
   fields: Field[];
 }
@@ -61,8 +63,8 @@ const RAW_PLAYS: Play[] = [
     n: 1,
     title: "Launch-max",
     blurb: "Launch on every platform — 3× minimum. More launches = more eyeballs.",
-    icon: "Rocket",
-    color: "#7c3aed",
+    icon: "zap",
+    color: "violet",
     defaultSort: "scheduled_for",
     fields: [
       { name: "platform", label: "Platform", type: "text", required: true, search: true, primary: true, placeholder: "Product Hunt, Hacker News, Peerlist, Indie Hackers, BetaList…" },
@@ -79,8 +81,8 @@ const RAW_PLAYS: Play[] = [
     n: 2,
     title: "Steal competitor backlinks",
     blurb: "Find where competitors get listed, make a better version, get listed (or replace).",
-    icon: "Link2",
-    color: "#0ea5e9",
+    icon: "link",
+    color: "sky",
     defaultSort: "updated_at",
     fields: [
       { name: "source_site", label: "Source site", type: "text", required: true, search: true, primary: true, placeholder: "saashub.com" },
@@ -97,8 +99,8 @@ const RAW_PLAYS: Play[] = [
     n: 3,
     title: "Warm outbound",
     blurb: "Scrape who engages with competitors, qualify against ICP, message them personally.",
-    icon: "Send",
-    color: "#16a34a",
+    icon: "send",
+    color: "green",
     defaultSort: "icp_fit",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, search: true, primary: true },
@@ -118,8 +120,8 @@ const RAW_PLAYS: Play[] = [
     n: 4,
     title: "Hire UGC creators",
     blurb: "Source 20-30 creators, brief them, pay per video with performance incentives.",
-    icon: "Video",
-    color: "#db2777",
+    icon: "video",
+    color: "pink",
     defaultSort: "updated_at",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, search: true, primary: true },
@@ -137,8 +139,8 @@ const RAW_PLAYS: Play[] = [
     n: 5,
     title: "Videos > everything",
     blurb: "Post product use-cases on X / LinkedIn. Video beats image/text 10×.",
-    icon: "Clapperboard",
-    color: "#ea580c",
+    icon: "play",
+    color: "orange",
     defaultSort: "updated_at",
     fields: [
       { name: "hook", label: "Hook / angle", type: "text", required: true, search: true, primary: true },
@@ -156,8 +158,8 @@ const RAW_PLAYS: Play[] = [
     n: 6,
     title: "Show up where customers are",
     blurb: "Find the Slack/Discord groups, newsletters and podcasts your customers live in.",
-    icon: "Users",
-    color: "#0d9488",
+    icon: "users",
+    color: "blue",
     defaultSort: "updated_at",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, search: true, primary: true },
@@ -174,8 +176,8 @@ const RAW_PLAYS: Play[] = [
     n: 7,
     title: "Ride every relevant trend",
     blurb: "Jump on a fresh trend each week and fold your product in.",
-    icon: "TrendingUp",
-    color: "#d97706",
+    icon: "activity",
+    color: "amber",
     defaultSort: "updated_at",
     fields: [
       { name: "topic", label: "Topic", type: "text", required: true, search: true, primary: true },
