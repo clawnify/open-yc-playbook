@@ -1,4 +1,5 @@
 import { useEffect } from "preact/hooks";
+import { X } from "lucide-preact";
 import { useMission } from "../context";
 
 export function ErrorBanner() {
@@ -11,5 +12,12 @@ export function ErrorBanner() {
   }, [error, setError]);
 
   if (!error) return null;
-  return <div class="error-banner">{error}</div>;
+  return (
+    <div class="error-banner" role="alert">
+      <span>{error}</span>
+      <button class="icon-btn" onClick={() => setError(null)} aria-label="Dismiss">
+        <X size={16} />
+      </button>
+    </div>
+  );
 }

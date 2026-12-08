@@ -1,9 +1,16 @@
 import { useState, useMemo } from "preact/hooks";
-import { Plus, ExternalLink, Trash2, Pencil } from "lucide-preact";
+import { Plus, ExternalLink, Trash2, Pencil, Search } from "lucide-preact";
+import { TileIcon } from "@clawnify/app/client";
 import { useMission } from "../context";
-import { Icon } from "../icons";
 import { statusesFor, primaryField, type Play, type PlayConfig, type Field } from "../../shared/plays";
+import { Toolbar, EmptyState } from "./ui";
 import type { Item } from "../types";
+
+/** A status as people read it: "outreach_sent" → "Outreach sent". The stored value is unchanged. */
+function statusLabel(s: string) {
+  const t = s.replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 
 export function PlayBoard({ play }: { play: PlayConfig }) {
   const { items, loading, addItem, updateItem, deleteItem } = useMission();
@@ -26,50 +33,74 @@ export function PlayBoard({ play }: { play: PlayConfig }) {
   }, [filtered, statuses]);
 
   return (
-    <div class="mc-view">
-      <header class="mc-header">
-        <h1 class="mc-title">
-          <span class="mc-title-icon" style={{ background: play.color }}>
-            <Icon name={play.icon} size={14} />
-          </span>
-          {play.label}
-          <span class="mc-play-tag">Play {play.n}</span>
-        </h1>
-        <p class="mc-subtitle">{play.blurb}</p>
-      </header>
-
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <div class="search-box">
-            <input
-              class="search-input"
-              placeholder={`Search ${play.label.toLowerCase()}…`}
-              value={search}
-              onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
-            />
-          </div>
+    <div class="page-fill">
+      <Toolbar title={play.label} tile={<TileIcon icon={play.icon} color={play.color} size={18} />}
+        count={loading && rows.length === 0 ? undefined : rows.length} />
+      <div class="filter-bar">
+        <div class="search">
+          <Search size={14} />
+          <input
+            class="input"
+            type="search"
+            aria-label={`Search ${play.label.toLowerCase()}`}
+            placeholder={`Search ${play.label.toLowerCase()}…`}
+            value={search}
+            onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
+          />
         </div>
       </div>
 
-      {loading && rows.length === 0 ? (
-        <div class="loading-text">Loading…</div>
-      ) : (
-        <div class="deals-board">
-          {statuses.map((status) => (
-            <Column
-              key={status}
-              play={play}
-              status={status}
-              items={grouped[status] ?? []}
-              onAdd={(data) => addItem(play.name, { ...data, status })}
-              onMove={(id, s) => updateItem(play.name, id, { status: s })}
-              onEdit={(id, data) => updateItem(play.name, id, data)}
-              onDelete={(id) => deleteItem(play.name, id)}
-              statuses={statuses}
-            />
-          ))}
+      <div class="board-wrap">
+        <p class="page-intro">
+          <strong>Play {play.n}: {play.title}.</strong> {play.blurb}
+        </p>
+        {loading && rows.length === 0 ? (
+          <BoardSkeleton columns={statuses.length} />
+        ) : search.trim() && filtered.length === 0 ? (
+          <EmptyState
+            title={`Nothing in ${play.label} matches “${search.trim()}”`}
+            hint="The search looks at every column of this play."
+            action={<button class="btn btn-secondary" onClick={() => setSearch("")}>Clear search</button>}
+          />
+        ) : (
+          <div class="board">
+            {statuses.map((status) => (
+              <Column
+                key={status}
+                play={play}
+                status={status}
+                items={grouped[status] ?? []}
+                onAdd={(data) => addItem(play.name, { ...data, status })}
+                onMove={(id, s) => updateItem(play.name, id, { status: s })}
+                onEdit={(id, data) => updateItem(play.name, id, data)}
+                onDelete={(id) => deleteItem(play.name, id)}
+                statuses={statuses}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Loading: the columns and a few cards, as sunken shapes. */
+function BoardSkeleton({ columns }: { columns: number }) {
+  return (
+    <div class="board" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: columns }, (_, i) => (
+        <div key={i} class="column">
+          <div class="column-head"><span class="skeleton" style={{ width: "5rem" }} /></div>
+          <div class="column-cards">
+            {Array.from({ length: i % 2 ? 1 : 2 }, (_, j) => (
+              <div key={j} class="item-card">
+                <span class="skeleton" style={{ width: "60%" }} />
+                <span class="skeleton" style={{ width: "85%", height: "0.625rem" }} />
+              </div>
+            ))}
+          </div>
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -96,13 +127,12 @@ function Column({
   const [adding, setAdding] = useState(false);
 
   return (
-    <div class="deals-column">
-      <div class="deals-column-header">
-        <span class="deals-stage-dot" style={{ background: play.color }} />
-        <span class="deals-stage-label">{status}</span>
-        <span class="deals-stage-count">{items.length}</span>
-        <button class="deals-add-btn" onClick={() => setAdding(true)} aria-label={`Add to ${status}`}>
-          <Plus size={14} />
+    <div class="column">
+      <div class="column-head">
+        <span class="column-label">{statusLabel(status)}</span>
+        <span class="column-count">{items.length}</span>
+        <button class="icon-btn" onClick={() => setAdding(true)} aria-label={`Add to ${statusLabel(status)}`}>
+          <Plus size={16} />
         </button>
       </div>
 
@@ -117,19 +147,21 @@ function Column({
         />
       )}
 
-      <div class="deals-column-cards">
-        {items.map((item) => (
-          <Card
-            key={item.id}
-            play={play}
-            item={item}
-            statuses={statuses}
-            onMove={onMove}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        ))}
-      </div>
+      {items.length > 0 && (
+        <div class="column-cards">
+          {items.map((item) => (
+            <Card
+              key={item.id}
+              play={play}
+              item={item}
+              statuses={statuses}
+              onMove={onMove}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -152,10 +184,11 @@ function Card({
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const primary = primaryField(play);
+  const name = String(item[primary.name] ?? "—");
 
   if (editing) {
     return (
-      <div class="deal-card deal-card-editing">
+      <div class="item-card item-card-editing">
         <ItemForm
           play={play}
           initial={item}
@@ -174,48 +207,51 @@ function Card({
   );
 
   return (
-    <div class="deal-card">
-      <div class="deal-card-name">{String(item[primary.name] ?? "—")}</div>
+    <div class="item-card">
+      <div class="item-name">{name}</div>
 
       {meta.length > 0 && (
-        <div class="mc-card-meta">
+        <div class="item-meta">
           {meta.map((f) => (
             <FieldChip key={f.name} field={f} value={item[f.name]} />
           ))}
         </div>
       )}
 
-      {String(item.notes ?? "").trim() && <div class="mc-card-notes">{String(item.notes)}</div>}
+      {String(item.notes ?? "").trim() && <div class="item-notes">{String(item.notes)}</div>}
 
-      <select
-        class="deal-card-move-select"
-        value={item.status}
-        onChange={(e) => onMove(item.id, (e.target as HTMLSelectElement).value)}
-      >
-        {statuses.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </select>
+      <div class="item-foot">
+        <select
+          class="input"
+          aria-label={`Status of ${name}`}
+          value={item.status}
+          onChange={(e) => onMove(item.id, (e.target as HTMLSelectElement).value)}
+        >
+          {statuses.map((s) => (
+            <option key={s} value={s}>
+              {statusLabel(s)}
+            </option>
+          ))}
+        </select>
 
-      <div class="deal-card-actions">
-        <button class="btn btn-sm" onClick={() => setEditing(true)} aria-label="Edit">
-          <Pencil size={13} />
-        </button>
         {confirming ? (
-          <span class="confirm-bar">
-            <button class="btn btn-sm btn-danger" onClick={() => onDelete(item.id)}>
+          <span class="item-actions shown">
+            <button class="btn btn-danger" onClick={() => onDelete(item.id)}>
               Delete
             </button>
-            <button class="btn btn-sm" onClick={() => setConfirming(false)}>
+            <button class="btn btn-ghost" onClick={() => setConfirming(false)}>
               Cancel
             </button>
           </span>
         ) : (
-          <button class="btn btn-sm" onClick={() => setConfirming(true)} aria-label="Delete">
-            <Trash2 size={13} />
-          </button>
+          <span class="item-actions">
+            <button class="icon-btn" onClick={() => setEditing(true)} aria-label={`Edit ${name}`}>
+              <Pencil size={14} />
+            </button>
+            <button class="icon-btn icon-btn-danger" onClick={() => setConfirming(true)} aria-label={`Delete ${name}`}>
+              <Trash2 size={14} />
+            </button>
+          </span>
         )}
       </div>
     </div>
@@ -226,14 +262,14 @@ function FieldChip({ field, value }: { field: Field; value: unknown }) {
   const v = String(value ?? "");
   if (field.type === "url") {
     return (
-      <a class="mc-chip mc-chip-link" href={v} target="_blank" rel="noreferrer">
-        <ExternalLink size={11} /> {field.label}
+      <a class="chip" href={v} target="_blank" rel="noreferrer">
+        <ExternalLink size={12} /> {field.label}
       </a>
     );
   }
-  if (field.type === "select") return <span class="pill">{v}</span>;
+  if (field.type === "select") return <span class="chip">{v}</span>;
   return (
-    <span class="mc-chip">
+    <span class="chip">
       {field.label}: {v}
     </span>
   );
@@ -270,19 +306,20 @@ function ItemForm({
   };
 
   return (
-    <div class="mc-item-form">
+    <div class="item-form">
       {editable.map((f) => (
-        <label class="mc-form-field" key={f.name}>
+        <label class="field" key={f.name}>
           <span>{f.label}</span>
           {f.type === "textarea" ? (
             <textarea
+              class="input"
               rows={2}
               placeholder={f.placeholder}
               value={form[f.name]}
               onInput={(e) => set(f.name, (e.target as HTMLTextAreaElement).value)}
             />
           ) : f.type === "select" ? (
-            <select value={form[f.name]} onChange={(e) => set(f.name, (e.target as HTMLSelectElement).value)}>
+            <select class="input" value={form[f.name]} onChange={(e) => set(f.name, (e.target as HTMLSelectElement).value)}>
               {f.options?.map((o) => (
                 <option key={o} value={o}>
                   {o}
@@ -291,6 +328,7 @@ function ItemForm({
             </select>
           ) : (
             <input
+              class={f.type === "number" ? "input tnum" : "input"}
               type={f.type === "number" ? "number" : "text"}
               placeholder={f.placeholder}
               value={form[f.name]}
@@ -299,11 +337,11 @@ function ItemForm({
           )}
         </label>
       ))}
-      <div class="mc-form-actions">
-        <button class="btn btn-primary btn-sm" disabled={busy} onClick={submit}>
+      <div class="form-actions">
+        <button class="btn btn-primary" disabled={busy} onClick={submit}>
           {initial ? "Save" : "Add"}
         </button>
-        <button class="btn btn-sm" onClick={onCancel}>
+        <button class="btn btn-ghost" onClick={onCancel}>
           Cancel
         </button>
       </div>

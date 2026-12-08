@@ -1,7 +1,9 @@
 import { useState } from "preact/hooks";
-import { ArrowRight } from "lucide-preact";
+import { ChevronRight } from "lucide-preact";
+import { TileIcon } from "@clawnify/app/client";
 import { useMission } from "../context";
 import { PLAYS } from "../../shared/plays";
+import { Toolbar, SectionHead, EmptyState } from "./ui";
 import type { Metric } from "../types";
 
 const PLAY_BY_NAME = Object.fromEntries(PLAYS.map((p) => [p.name, p]));
@@ -23,58 +25,87 @@ export function Standup() {
   const thisWeek = metrics.find((m) => m.week_start === week);
 
   return (
-    <div class="mc-view">
-      <header class="mc-header">
-        <h1 class="mc-title">Standup</h1>
-        <p class="mc-subtitle">Your highest-leverage moves to the first {goal} customers.</p>
-      </header>
+    <div class="page">
+      <Toolbar title="Standup" />
+      {!stats ? <StandupSkeleton /> : (
+        <div class="content">
+          <p class="page-intro">Your highest-leverage moves to the first {goal} customers.</p>
 
-      {/* The one number that matters */}
-      <div class="mc-hero">
-        <div class="mc-hero-number">
-          {customers}
-          <span class="mc-hero-goal"> / {goal}</span>
+          {/* The one number that matters: a quota, so a tile with its progress bar. */}
+          <div class="tile">
+            <div class="tile-value">
+              {customers}
+              <span class="unit"> / {goal}</span>
+            </div>
+            <div class="tile-label">Customers won</div>
+            <div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={customers}
+              aria-label="Customers won">
+              <div class="progress-fill" style={{ width: `${pct}%` }} />
+            </div>
+            <div class="tile-meta">
+              {thisWeek ? `+${thisWeek.new_customers} this week` : "No number logged this week yet"}
+            </div>
+          </div>
+
+          {/* Today's moves */}
+          <section>
+            <SectionHead title="Today's moves" count={standup.length || undefined} />
+            {standup.length === 0 ? (
+              <EmptyState
+                title="Nothing waiting"
+                hint="Add prospects, launches, backlinks or trends and the next move shows up here."
+                action={<button class="btn btn-secondary" onClick={() => setView("prospects")}>Open Warm outbound</button>}
+              />
+            ) : (
+              <div class="card moves">
+                {standup.map((m) => {
+                  const play = PLAY_BY_NAME[m.play];
+                  return (
+                    <button class="move" key={`${m.play}-${m.status}`} onClick={() => setView(m.play)}>
+                      {play && <TileIcon icon={play.icon} color={play.color} size={18} />}
+                      <span class="move-body">
+                        <span class="move-action">{m.action}</span>
+                        <span class="move-sub">
+                          {m.count} in {play?.label ?? m.play}
+                        </span>
+                      </span>
+                      <span class="move-count">{m.count}</span>
+                      <ChevronRight size={16} class="move-arrow" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <WeeklyNumber week={week} current={thisWeek} onSave={saveMetric} />
         </div>
-        <div class="mc-hero-label">customers won</div>
-        <div class="mc-progress">
-          <div class="mc-progress-fill" style={{ width: `${pct}%` }} />
-        </div>
-        <div class="mc-hero-meta">
-          {thisWeek ? `+${thisWeek.new_customers} this week` : "No number logged this week yet"}
-        </div>
+      )}
+    </div>
+  );
+}
+
+/** Loading: the tile and the list of moves, as sunken bars. */
+function StandupSkeleton() {
+  return (
+    <div class="content" aria-busy="true" aria-label="Loading">
+      <span class="skeleton" style={{ width: "18rem" }} />
+      <div class="tile">
+        <span class="skeleton" style={{ width: "4rem", height: "1rem" }} />
+        <span class="skeleton" style={{ width: "7rem", marginTop: "0.625rem" }} />
+        <span class="skeleton" style={{ height: "0.375rem", marginTop: "0.875rem" }} />
       </div>
-
-      {/* Today's moves */}
-      <section class="mc-section">
-        <h2 class="mc-section-title">Today's moves</h2>
-        {standup.length === 0 ? (
-          <div class="mc-empty">
-            Nothing waiting. Add prospects, launches, backlinks or trends and the next move shows
-            up here.
+      <div class="card moves">
+        {[70, 55, 62, 48].map((w, i) => (
+          <div key={i} class="move">
+            <span class="skeleton" style={{ width: "1.125rem", height: "1.125rem", borderRadius: "0.3rem" }} />
+            <span class="move-body" style={{ gap: "0.375rem" }}>
+              <span class="skeleton" style={{ width: `${w}%` }} />
+              <span class="skeleton" style={{ width: "6rem", height: "0.625rem" }} />
+            </span>
           </div>
-        ) : (
-          <div class="mc-moves">
-            {standup.map((m) => {
-              const play = PLAY_BY_NAME[m.play];
-              return (
-                <button class="mc-move" key={`${m.play}-${m.status}`} onClick={() => setView(m.play)}>
-                  <span class="mc-move-dot" style={{ background: play?.color ?? "#6b7280" }} />
-                  <span class="mc-move-body">
-                    <span class="mc-move-action">{m.action}</span>
-                    <span class="mc-move-sub">
-                      {m.count} in {play?.label ?? m.play}
-                    </span>
-                  </span>
-                  <span class="mc-move-count">{m.count}</span>
-                  <ArrowRight size={15} class="mc-move-arrow" />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      <WeeklyNumber week={week} current={thisWeek} onSave={saveMetric} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -109,22 +140,27 @@ function WeeklyNumber({
   };
 
   return (
-    <section class="mc-section">
-      <h2 class="mc-section-title">This week's number — {week}</h2>
-      <div class="mc-metric-form">
-        {fields.map((f) => (
-          <label class="mc-metric-field" key={f.key}>
-            <span>{f.label}</span>
-            <input
-              type="number"
-              value={form[f.key]}
-              onInput={(e) => setForm({ ...form, [f.key]: (e.target as HTMLInputElement).value })}
-            />
-          </label>
-        ))}
-        <button class="btn btn-primary" disabled={saving} onClick={submit}>
-          {saving ? "Saving…" : "Save week"}
-        </button>
+    <section>
+      <SectionHead title="This week's number" count={`Week of ${week}`} />
+      <div class="card card-zone">
+        <div class="metric-form">
+          {fields.map((f) => (
+            <label class="field" key={f.key}>
+              <span>{f.label}</span>
+              <input
+                class="input"
+                type="number"
+                value={form[f.key]}
+                onInput={(e) => setForm({ ...form, [f.key]: (e.target as HTMLInputElement).value })}
+              />
+            </label>
+          ))}
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" disabled={saving} onClick={submit}>
+            {saving ? "Saving…" : "Save week"}
+          </button>
+        </div>
       </div>
     </section>
   );

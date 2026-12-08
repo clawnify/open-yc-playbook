@@ -1,1033 +1,488 @@
+/* ── Design tokens (the platform DESIGN.md, apps tier) ─────────────────
+   White surfaces with a warm sunken tone, ink text and an ink primary
+   button. Every status family has three roles: tint (fills), text (text and
+   icons on the tint) and solid (bars, dots). The accent is the app's hue
+   (Clawnify coral) and marks identity only: the brand row glyph, never the
+   primary button. A play's own colour is its tile, drawn by the SDK from the
+   same palette the Clawnify sidebar uses. Change a value here, never in a
+   component. */
 :root {
-  /* Clawnify Apps design tokens (see apps/api/src/instructions/DESIGN-APPS.md).
-     White canvas by default; coral is the single CTA; blue is focus/links only. */
-  --bg: #ffffff;              /* canvas — white by default */
-  --card-bg: #ffffff;         /* surface */
-  --border: #e2e8f0;          /* hairlines, card outlines, dividers */
-  --border-subtle: #f1f5f9;   /* surface-sunken — headers, hovers, inset wells */
-  --text: #1a202c;            /* foreground — the ink */
-  --text-secondary: #475569;  /* muted */
-  --text-muted: #94a3b8;      /* faint */
-  --primary: #dd5164;         /* Clawnify coral — the one CTA per screen */
-  --primary-hover: #c53a4e;   /* darkens on hover, never lightens */
-  --primary-light: rgba(221, 81, 100, 0.08);
-  --ring: #2563eb;            /* the ONLY blue — focus rings + inline links */
-  --ring-light: rgba(37, 99, 235, 0.15);
-  --danger: #b91c1c;
-  --danger-hover: #991b1b;
-  --row-hover: #f1f5f9;
-  /* Shadows are reserved for elements that genuinely float; resting cards use a border only. */
-  --shadow: 0 4px 12px rgba(0, 0, 0, 0.12);   /* popovers, dropdowns, menus */
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16); /* modals, toasts */
-  --radius: 8px;              /* cards, panels */
-  --radius-sm: 4px;           /* buttons, inputs, chips */
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f7f7f5;
+  --color-foreground: #1b1a19;
+  --color-muted: #646360;
+  --color-faint: #9a9893;
+  --color-border: #e5e3de;
+  --color-rule: #f1f1f1;
+  --color-ring: #1b1a19;
+  --color-ring-halo: #edebe7;
+  --color-link: #1b1a19;
+  --color-primary: #1b1a19;
+  --color-primary-hover: #333130;
+  --color-on-primary: #ffffff;
+  --color-accent: #df3656;
+  --color-on-accent: #ffffff;
+  --color-success: #2b5f3c;
+  --color-success-tint: #dbf9e2;
+  --color-success-solid: #319656;
+  --color-danger: #8a2f2d;
+  --color-danger-tint: #f9edec;
+  --color-danger-solid: #e1363a;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;   /* buttons, fields */
+  --radius-md: 0.75rem;  /* cards, tiles */
+  --radius-lg: 1rem;     /* board columns */
+
+  /* Three edge recipes. Resting is an INSET ring: no layout cost, exact radius. */
+  --edge-rest: inset 0 0 0 1px var(--color-border);
+  --edge-raised: 0 0 2px rgba(28, 40, 64, 0.18), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --edge-float: 0 0 0 1px rgba(28, 40, 64, 0.04), 0 4px 8px -4px rgba(28, 40, 64, 0.12), 0 4px 12px -2px rgba(24, 41, 75, 0.16);
+  --edge-solid: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(20, 20, 20, 0.12);
+
+  --hover: rgba(0, 0, 0, 0.03);
+  --active: rgba(0, 0, 0, 0.04);
 }
 
+/* Dark: same hues, re-tuned. The drops vanish; the ring carries every level. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #100f0e;
+    --color-surface: #161615;
+    --color-surface-sunken: #222120;
+    --color-foreground: #efeeed;
+    --color-muted: #c0bdb9;
+    --color-faint: #82807c;
+    --color-border: #2e2e2c;
+    --color-rule: #2e2e2c;
+    --color-ring: #efeeed;
+    --color-ring-halo: #2e2e2c;
+    --color-link: #efeeed;
+    --color-primary: #efeeed;
+    --color-primary-hover: #d6d4d1;
+    --color-on-primary: #100f0e;
+    --color-accent: #e4415d;
+    --color-success: #86da9e;
+    --color-success-tint: #1a2b1f;
+    --color-success-solid: #3c9c5d;
+    --color-danger: #e6b7b2;
+    --color-danger-tint: #3b1c1a;
+    --color-danger-solid: #e64243;
+    --edge-raised: inset 0 0 0 1px var(--color-border);
+    --edge-float: inset 0 0 0 1px var(--color-border);
+    --edge-solid: none;
+    --hover: rgba(255, 255, 255, 0.04);
+    --active: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+* {
+  /* Quiet scrollbars everywhere: a thin thumb in the border tone on no track. */
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+html, body, #app { height: 100dvh; }
 body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.9375rem;
   line-height: 1.5;
-  min-height: 100vh;
+  color: var(--color-foreground);
+  background: var(--color-background);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+a { color: var(--color-link); }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-muted); }
 
-/* ── Layout ──────────────────────────────────────────────────────────── */
+/* ── Shell: the SDK's nav, then the page ───────────────────────────── */
+.layout { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.main-content { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; background: var(--color-background); }
+@media (min-width: 768px) { .layout { flex-direction: row; } }
 
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
+/* A page is the 40px toolbar over its content. A board page fills the pane
+   so its columns scroll inside it instead of the page growing sideways. */
+.page { min-height: 100%; }
+.page-fill { display: flex; flex-direction: column; height: 100%; }
 
-.main-content {
-  flex: 1;
-  overflow: auto;
-  min-width: 0;
-}
-
-/* ── Sidebar ─────────────────────────────────────────────────────────── */
-
-.sidebar {
-  width: 260px;
-  flex-shrink: 0;
-  background: var(--card-bg);
-  height: 100vh;
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  border-right: 1px solid var(--border);
-}
-
-.sidebar-brand {
-  padding: 20px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-.sidebar-brand-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-
-.sidebar-nav { padding: 12px; flex: 1; }
-
-.sidebar-section-title {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 12px 10px 6px;
-  letter-spacing: 0.05em;
-}
-
-.sidebar-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  border-radius: 8px;
-  transition: all 0.15s;
-  border: none;
-  background: transparent;
-  width: 100%;
-  text-align: left;
-  font-family: var(--font);
-}
-.sidebar-item:hover {
-  background: var(--border-subtle);
-  color: var(--text);
-}
-.sidebar-item.active {
-  background: var(--border-subtle);
-  color: var(--text);
-  font-weight: 600;
-}
-.sidebar-entity-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
-  flex-shrink: 0;
-  color: #fff;
-}
-
-.sidebar-badge {
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: var(--bg);
-  padding: 2px 8px;
-  border-radius: 10px;
-}
-.sidebar-item.active .sidebar-badge {
-  color: var(--text-secondary);
-  background: #fff;
-}
-
-/* ── Toolbar ─────────────────────────────────────────────────────────── */
-
+/* The page toolbar: 40px, the same height as the sidebar's brand row so their
+   rules run across as one line. Title 14px / 600, its count beside it. */
 .toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: var(--card-bg);
-  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 10;
-}
-
-.toolbar h1 {
-  font-size: 20px;
-  font-weight: 700;
-}
-.toolbar-left { display: flex; align-items: baseline; gap: 12px; }
-.toolbar-actions { display: flex; gap: 8px; align-items: center; }
-
-.search-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.search-box svg {
-  position: absolute;
-  left: 10px;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-.search-input {
-  font-family: var(--font);
-  font-size: 13px;
-  padding: 7px 10px 7px 32px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  width: 220px;
-  outline: none;
-  min-height: 36px;
-  background: var(--bg);
-  color: var(--text);
-  transition: border-color 0.15s;
-}
-.search-input::placeholder { color: var(--text-muted); }
-.search-input:focus {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-/* ── Card / Table ────────────────────────────────────────────────────── */
-
-.card {
-  background: var(--card-bg);
-  border-radius: 0;
-  box-shadow: none;
-  overflow: hidden;
-}
-
-.table-wrap { overflow-x: auto; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-th {
-  text-align: left;
-  padding: 10px 16px;
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--text-secondary);
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-  user-select: none;
-}
-th.sortable { cursor: pointer; }
-th.sortable:hover { color: var(--ring); }
-th .sort-icon { margin-left: 4px; font-size: 10px; }
-th.align-right { text-align: right; }
-
-td {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border-subtle);
-  vertical-align: middle;
-}
-td.align-right { text-align: right; }
-td.muted { color: var(--text-muted); font-size: 12px; }
-
-tr:hover td {
-  background: var(--row-hover);
-}
-
-/* ── Buttons ─────────────────────────────────────────────────────────── */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-family: var(--font);
-  font-weight: 500;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: var(--text);
-  cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
-  min-height: 34px;
-}
-.btn:hover {
-  background: var(--bg);
-  box-shadow: var(--shadow);
-}
-.btn:active { transform: scale(0.98); }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn svg { flex-shrink: 0; }
-
-.btn-primary {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-.btn-primary:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-}
-
-.btn-danger { color: var(--danger); border-color: #fecaca; }
-.btn-danger:hover { background: #fef2f2; }
-
-.btn-sm { min-height: 30px; padding: 4px 10px; font-size: 12px; }
-
-/* ── Pill ────────────────────────────────────────────────────────────── */
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 20px;
-  white-space: nowrap;
-  border: 1px solid transparent;
-}
-
-/* ── Avatar ──────────────────────────────────────────────────────────── */
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.avatar-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 500;
-}
-
-/* ── Entity Icon ─────────────────────────────────────────────────────── */
-
-.entity-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-.entity-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.entity-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
-
-/* ── Links ───────────────────────────────────────────────────────────── */
-
-a.cell-link {
-  color: var(--ring);
-  text-decoration: none;
-  font-size: 13px;
-}
-a.cell-link:hover { color: var(--ring); text-decoration: underline; }
-
-.muted { color: var(--text-muted); }
-
-/* ── Pagination ──────────────────────────────────────────────────────── */
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* ── Footer calcs ────────────────────────────────────────────────────── */
-
-.footer-calc td {
-  padding: 10px 16px;
-  border-top: 2px solid var(--border);
-  border-bottom: none;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--bg);
-}
-
-/* ── Confirm bar ─────────────────────────────────────────────────────── */
-
-.confirm-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--danger);
-}
-
-/* ── Actions cell ────────────────────────────────────────────────────── */
-
-.actions-cell {
-  white-space: nowrap;
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-tr:hover .actions-cell { opacity: 1; }
-
-/* ── Add form ────────────────────────────────────────────────────────── */
-
-.add-form-bar {
-  background: var(--primary-light);
-  border-bottom: 1px solid var(--border);
-  padding: 16px 24px;
-  animation: slideDown 0.2s ease-out;
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.add-form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
-  align-items: end;
-}
-
-.add-form-grid label {
-  font-size: 11px;
-  font-weight: 600;
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text-secondary);
-}
-
-.add-form-grid input,
-.add-form-grid select {
-  font-family: var(--font);
-  font-size: 13px;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  width: 100%;
-  outline: none;
-  min-height: 36px;
-}
-.add-form-grid input:focus,
-.add-form-grid select:focus {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.add-form-actions {
-  display: flex;
-  gap: 6px;
-  align-items: end;
-  padding-top: 12px;
-}
-
-/* ── Edit row (agent mode) ───────────────────────────────────────────── */
-
-.edit-form-row td {
-  background: var(--primary-light);
-  padding: 16px;
-}
-
-.edit-form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 10px;
-  align-items: end;
-}
-
-.edit-form-grid label {
-  font-size: 11px;
-  font-weight: 600;
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text-secondary);
-}
-
-.edit-form-grid input,
-.edit-form-grid select {
-  font-family: var(--font);
-  font-size: 13px;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  width: 100%;
-  outline: none;
-  background: #fff;
-  color: var(--text);
-}
-.edit-form-grid input:focus,
-.edit-form-grid select:focus {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.edit-form-actions {
-  display: flex;
-  gap: 6px;
-  align-items: end;
-  padding-top: 12px;
-}
-
-/* ── Error ────────────────────────────────────────────────────────────── */
-
-.error-banner {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #dc2626;
-  color: #fff;
-  padding: 10px 20px;
-  border-radius: var(--radius);
-  font-size: 13px;
-  z-index: 100;
-  max-width: 90%;
-  box-shadow: var(--shadow-lg);
-  animation: toastIn 0.3s ease-out;
-}
-
-@keyframes toastIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-.loading-text, .empty-text {
-  color: var(--text-muted);
-  padding: 60px 40px;
-  text-align: center;
-  font-size: 14px;
-}
-
-/* ── Dual-mode (agent vs human) ──────────────────────────────────────── */
-
-[data-agent] .human-only { display: none !important; }
-.agent-only { display: none !important; }
-[data-agent] .agent-only { display: inline-flex !important; }
-.agent-only-block { display: none !important; }
-[data-agent] .agent-only-block { display: block !important; }
-
-[data-agent] .btn { min-height: 40px; padding: 8px 14px; }
-[data-agent] .btn-sm { min-height: 36px; padding: 6px 10px; }
-[data-agent] .search-input { min-height: 40px; }
-[data-agent] .sidebar-item { padding: 10px 14px; font-size: 15px; }
-[data-agent] .actions-cell { opacity: 1; }
-
-/* ── Currency ────────────────────────────────────────────────────────── */
-
-.currency {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-/* ── Deals Board (Kanban) ────────────────────────────────────────────── */
-
-.deals-board {
-  display: flex;
-  gap: 12px;
-  padding: 20px 24px;
-  overflow-x: auto;
-  align-items: flex-start;
-  min-height: calc(100vh - 65px);
-}
-
-.deals-column {
-  flex: 0 0 280px;
-  background: var(--card-bg);
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 110px);
-}
-.deals-column.drag-over {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
-}
-
-.deals-column-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.deals-stage-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.deals-stage-label {
-  text-transform: capitalize;
-}
-
-.deals-stage-count {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: var(--bg);
-  padding: 1px 7px;
-  border-radius: 10px;
-}
-
-.deals-add-btn {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.15s;
-}
-.deals-add-btn:hover {
-  background: var(--bg);
-  color: var(--text);
-}
-
-.deals-new-deal-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  transition: all 0.15s;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.deals-new-deal-btn:hover {
-  color: var(--text);
-  background: var(--bg);
-}
-
-.deals-add-form {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.deals-add-form input,
-.deals-add-form select {
-  font-family: var(--font);
-  font-size: 13px;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  width: 100%;
-  outline: none;
-  background: #fff;
-  color: var(--text);
-}
-.deals-add-form input:focus,
-.deals-add-form select:focus {
-  border-color: var(--ring);
-}
-.deals-add-form-actions {
-  display: flex;
-  gap: 6px;
-  padding-top: 4px;
-}
-
-.deals-column-cards {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.deals-column-footer {
-  padding: 10px 14px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Deal Card ──────────────────────────────────────────────────────── */
-
-.deal-card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 12px;
-  cursor: grab;
-  transition: box-shadow 0.15s;
-}
-.deal-card:hover {
-  box-shadow: var(--shadow);
-}
-.deal-card.dragging {
-  opacity: 0.4;
-  cursor: grabbing;
-}
-.deal-card-editing {
-  cursor: default;
-}
-
-.deal-card-name {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: var(--text);
-}
-
-.deal-card-field {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 4px;
-}
-.deal-card-field .avatar { width: 18px; height: 18px; font-size: 8px; }
-.deal-card-field .entity-icon { width: 18px; height: 18px; font-size: 8px; border-radius: 3px; }
-
-.deal-card-value {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  margin-top: 6px;
-}
-
-.deal-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.deal-card:hover .deal-card-actions { opacity: 1; }
-[data-agent] .deal-card-actions { opacity: 1; }
-[data-agent] .deal-card { cursor: default; }
-
-.deal-card-move-select {
-  font-family: var(--font);
-  font-size: 11px;
-  padding: 3px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: #fff;
-  color: var(--text-secondary);
-  cursor: pointer;
-  outline: none;
-}
-
-/* ── Deal Card Edit ─────────────────────────────────────────────────── */
-
-.deal-card-edit-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.deal-card-edit-grid label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  display: block;
-  margin-bottom: 2px;
-}
-.deal-card-edit-grid input,
-.deal-card-edit-grid select {
-  font-family: var(--font);
-  font-size: 12px;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  width: 100%;
-  outline: none;
-  background: #fff;
-  color: var(--text);
-}
-.deal-card-edit-grid input:focus,
-.deal-card-edit-grid select:focus {
-  border-color: var(--ring);
-}
-.deal-card-edit-actions {
-  display: flex;
-  gap: 6px;
-  padding-top: 6px;
-}
-
-/* ── Scrollbar ───────────────────────────────────────────────────────── */
-
-.sidebar::-webkit-scrollbar { width: 4px; }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-.deals-column-cards::-webkit-scrollbar { width: 4px; }
-.deals-column-cards::-webkit-scrollbar-track { background: transparent; }
-.deals-column-cards::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-/* ── Mission Control views ───────────────────────────────────────────── */
-
-.mc-view { padding: 28px 32px; max-width: 1200px; }
-.mc-view-narrow { max-width: 640px; }
-
-.mc-header { margin-bottom: 22px; }
-.mc-title {
-  font-size: 20px;        /* heading-1 — internal tools keep titles small */
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.mc-title-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-.mc-play-tag {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--border-subtle);
-  padding: 2px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.mc-subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 6px; }
-
-/* Hero — the one number (resting card: border only, no shadow) */
-.mc-hero {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px 26px;
-  margin-bottom: 26px;
-}
-/* Numbers are instrumentation: tabular figures so digits stack. */
-.mc-hero-number {
-  font-size: 44px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.mc-hero-goal { font-size: 24px; color: var(--text-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-.mc-hero-label { color: var(--text-secondary); font-size: 13px; margin-top: 6px; }
-.mc-progress {
-  height: 8px;
-  background: var(--border-subtle);
-  border-radius: 999px;
-  margin: 16px 0 10px;
-  overflow: hidden;
-}
-.mc-progress-fill {
-  height: 100%;
-  background: var(--primary);   /* solid coral — no gradients (they flag AI-generated UI) */
-  border-radius: 999px;
-  transition: width 0.4s ease;
-}
-.mc-hero-meta { font-size: 13px; color: var(--text-secondary); }
-
-/* Sections */
-.mc-section { margin-bottom: 26px; }
-/* Eyebrow — 11px uppercase, tracked, muted (the zone-labeling signature) */
-.mc-section-title {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-}
-/* Empty state is borderless — quiet centered text, not a bordered box */
-.mc-empty {
-  color: var(--text-secondary);
-  font-size: 14px;
-  padding: 32px 22px;
-  text-align: center;
-}
-
-/* Today's moves */
-.mc-moves { display: flex; flex-direction: column; gap: 8px; }
-.mc-move {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.mc-move:hover { border-color: var(--text-muted); background: var(--border-subtle); }
-.mc-move-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
-.mc-move-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.mc-move-action { font-weight: 600; font-size: 14px; }
-.mc-move-sub { font-size: 12px; color: var(--text-secondary); }
-.mc-move-count {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--border-subtle);
-  border-radius: 999px;
-  padding: 2px 9px;
-  font-variant-numeric: tabular-nums;
-}
-.mc-move-arrow { color: var(--text-muted); flex-shrink: 0; }
-
-/* Weekly number form */
-.mc-metric-form {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 14px;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px;
-}
-.mc-metric-field { display: flex; flex-direction: column; gap: 6px; }
-.mc-metric-field span { font-size: 12px; color: var(--text-secondary); }
-.mc-metric-field input { width: 120px; font-variant-numeric: tabular-nums; }
-
-/* Card meta on the board */
-.mc-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.mc-chip {
-  font-size: 11px;
-  color: var(--text-secondary);
-  background: var(--border-subtle);
-  border-radius: 4px;
-  padding: 2px 7px;
-}
-.mc-chip-link {
-  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--ring);
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
 }
-.mc-chip-link:hover { text-decoration: underline; }
-.mc-card-notes {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin: 6px 0 8px;
-  white-space: pre-wrap;
-}
+@media (min-width: 768px) { .toolbar { height: 2.5rem; flex-wrap: nowrap; padding-top: 0; padding-bottom: 0; } }
+.toolbar-title { display: flex; min-width: 0; align-items: center; gap: 0.5rem; }
+.toolbar-title h1 { overflow: hidden; font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap; text-overflow: ellipsis; }
+.toolbar-count { flex-shrink: 0; font-size: 0.8125rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
 
-/* Shared item form (add + edit + settings) */
-.mc-item-form {
+/* A list's view controls: a second row under the toolbar. */
+.filter-bar {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 4px 0 8px;
-}
-.mc-form-field { display: flex; flex-direction: column; gap: 5px; }
-.mc-form-field span { font-size: 12px; color: var(--text-secondary); }
-.mc-form-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-
-.mc-settings {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 1rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
-/* Form controls inside Mission Control */
-.mc-item-form input,
-.mc-item-form select,
-.mc-item-form textarea,
-.mc-metric-field input,
-.mc-settings input,
-.mc-settings textarea {
-  font-family: var(--font);
-  font-size: 13px;
-  padding: 7px 9px;
-  border: 1px solid var(--border);
+/* Content column: capped at the container width, on the toolbar's 16px edge. */
+.content { max-width: 80rem; padding: 1.25rem 1rem; }
+.content-narrow { max-width: 42rem; }
+.content > * + * { margin-top: 1.5rem; }
+/* One muted line that says what the page is for. */
+.page-intro { font-size: 0.875rem; line-height: 1.25rem; color: var(--color-muted); }
+.page-intro strong { font-weight: 500; color: var(--color-foreground); }
+
+/* ── Recipes (DESIGN.md components) ───────────────────────────────── */
+/* Card: white, edged by an inset ring at 12px. */
+.card { border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--edge-rest); }
+.card-zone { padding: 1.25rem; }
+.card-zone + .card-zone { border-top: 1px solid var(--color-border); }
+/* A section opens with a sentence-case title (heading-2); its count rides beside it. */
+.section-head { display: flex; min-height: 1.75rem; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+.card-title { display: flex; align-items: baseline; gap: 0.5rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.375; }
+.card-title .count { font-size: 0.8125rem; font-weight: 400; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+/* Buttons: 28px, 8px corner. One ink primary per screen; secondary is white
+   with a raised ring; ghost for cancel; danger is a tint. */
+.btn {
+  display: inline-flex;
+  height: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.625rem;
   border-radius: var(--radius-sm);
-  background: #fff;
-  color: var(--text);
-  outline: none;
-  width: 100%;
-  resize: vertical;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
 }
-.mc-item-form input:focus,
-.mc-item-form select:focus,
-.mc-item-form textarea:focus,
-.mc-metric-field input:focus,
-.mc-settings input:focus,
-.mc-settings textarea:focus {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px var(--ring-light);
+.btn:disabled { pointer-events: none; opacity: 0.5; }
+.btn:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--edge-solid); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-secondary { background: var(--color-surface); color: var(--color-foreground); box-shadow: var(--edge-raised); }
+.btn-secondary:hover { background: var(--color-surface-sunken); }
+.btn-ghost { color: var(--color-muted); }
+.btn-ghost:hover { background: var(--color-surface-sunken); color: var(--color-foreground); }
+.btn-danger { background: var(--color-danger-tint); color: var(--color-danger); }
+.btn-danger:hover { background: var(--color-danger-solid); color: var(--color-on-accent); }
+/* Icon-only control: 28px square, ghost. */
+.icon-btn {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  transition: background-color 0.15s, color 0.15s;
+}
+.icon-btn:hover { background: var(--color-surface-sunken); color: var(--color-foreground); }
+.icon-btn-danger:hover { background: var(--color-danger-tint); color: var(--color-danger); }
+
+/* Fields: 32px, white with an inset ring; focus is an ink ring plus a halo. */
+.input {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  color: var(--color-foreground);
+  box-shadow: var(--edge-rest);
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+textarea.input { height: auto; padding: 0.375rem 0.75rem; line-height: 1.25rem; resize: vertical; }
+select.input { padding-right: 0.5rem; }
+.input::placeholder { color: var(--color-faint); }
+.input:focus { box-shadow: inset 0 0 0 1px var(--color-ring), 0 0 0 3px var(--color-ring-halo); }
+.field { display: block; }
+.field > span { display: block; margin-bottom: 0.375rem; font-size: 0.8125rem; font-weight: 500; line-height: 1.25; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.saved-note { font-size: 0.8125rem; color: var(--color-success); }
+
+/* A search field: the field with its glyph inside. */
+.search { position: relative; width: 100%; max-width: 16rem; }
+.search svg { position: absolute; top: 50%; left: 0.625rem; transform: translateY(-50%); color: var(--color-faint); pointer-events: none; }
+.search .input { padding-left: 2rem; }
+
+/* Pills are 20px with 13px text. Chips are facts: gray, 4px corners. */
+.chip {
+  display: inline-flex;
+  height: 1.25rem;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-sunken);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+a.chip { color: var(--color-foreground); text-decoration: none; }
+a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
+a.chip svg { flex-shrink: 0; color: var(--color-muted); }
+
+/* Stat tile: the value first (20px, tabular), the label under it. */
+.tile { border-radius: var(--radius-md); background: var(--color-surface); padding: 0.75rem 1rem; box-shadow: var(--edge-rest); }
+.tile-value { font-size: 1.25rem; font-weight: 600; line-height: 1.75rem; font-variant-numeric: tabular-nums; }
+.tile-value .unit { font-size: 0.9375rem; font-weight: 400; color: var(--color-muted); }
+.tile-label { font-size: 0.8125rem; color: var(--color-muted); }
+.tile-meta { margin-top: 0.375rem; font-size: 0.75rem; line-height: 1rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+/* A quota's progress: a 6px ink bar on the sunken track. */
+.progress { height: 0.375rem; margin-top: 0.625rem; overflow: hidden; border-radius: 9999px; background: var(--color-surface-sunken); }
+.progress-fill { height: 100%; border-radius: inherit; background: var(--color-primary); transition: width 0.3s; }
+
+/* An empty state offers a way forward: one line, then the action. Never in a card. */
+.empty { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 3rem 1.5rem; text-align: center; }
+.empty-title { font-size: 0.9375rem; font-weight: 600; }
+.empty-hint { max-width: 24rem; font-size: 0.875rem; color: var(--color-muted); }
+.empty .btn { margin-top: 0.75rem; }
+
+/* Loading is the shape of the answer: a sunken bar with a slow sheen. */
+.skeleton {
+  display: block;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-surface-sunken) 0%, var(--color-border) 50%, var(--color-surface-sunken) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Errors: a floating toast at the foot of the page, in the danger text role. */
+.error-banner {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  width: calc(100% - 2rem);
+  max-width: 28rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  transform: translateX(-50%);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  color: var(--color-danger);
+  box-shadow: var(--edge-float);
+}
+
+/* ── Standup ───────────────────────────────────────────────────────── */
+/* Today's moves: rows in one white card, each opening its play. */
+.moves { overflow: hidden; }
+.move {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;                     /* 48px rows; a long action wraps on a phone */
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3125rem 1.25rem;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+/* The rule between rows is drawn inside the row, so every row keeps the same pitch. */
+.move + .move { box-shadow: inset 0 1px 0 var(--color-rule); }
+.move:hover { background: var(--color-surface-sunken); }
+.move:focus-visible { outline: 2px solid var(--color-ring); outline-offset: -2px; }
+.move-body { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.move-action { font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; }
+.move-sub { font-size: 0.8125rem; line-height: 1.125rem; color: var(--color-muted); }
+.move-count { font-size: 0.8125rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.move-arrow { flex-shrink: 0; color: var(--color-faint); }
+
+/* This week's number: four counts in a row, then the save. */
+.metric-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (min-width: 768px) { .metric-form { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.metric-form .input { font-variant-numeric: tabular-nums; }
+.metric-form + .form-actions { margin-top: 1rem; }
+
+/* ── Settings ──────────────────────────────────────────────────────── */
+.settings-form > * + * { margin-top: 1rem; }
+
+/* ── Play board ────────────────────────────────────────────────────── */
+/* The board scrolls sideways inside the pane; each column scrolls its own cards. */
+.board-wrap { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.board-wrap .page-intro { padding: 1rem 1rem 0; }
+.board { display: flex; min-height: 0; flex: 1; gap: 0.75rem; overflow: auto; padding: 0.75rem 1rem 1rem; }
+.column {
+  display: flex;
+  width: 18rem;
+  min-height: 0;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-self: flex-start;
+  max-height: 100%;
+  padding: 0.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+.column-head { display: flex; height: 1.75rem; align-items: center; gap: 0.5rem; padding-left: 0.5rem; }
+.column-label { overflow: hidden; font-size: 0.875rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.column-count { font-size: 0.8125rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.column-head .icon-btn { margin-left: auto; }
+.column-head .icon-btn:hover { background: var(--active); }
+.column-cards { display: flex; min-height: 0; flex-direction: column; gap: 0.5rem; overflow-y: auto; margin: 0.5rem -0.5rem -0.5rem; padding: 0 0.5rem 0.5rem; }
+
+/* A card on the board: white, 8px corner inside the column's 16px. */
+.item-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--edge-rest); }
+.item-name { font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; overflow-wrap: anywhere; }
+.item-meta { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+/* A long fact wraps inside its chip rather than being cut off: a card is narrow. */
+.item-meta .chip { height: auto; min-height: 1.25rem; padding-top: 0; padding-bottom: 0; white-space: normal; overflow-wrap: anywhere; }
+.item-notes { font-size: 0.8125rem; line-height: 1.125rem; color: var(--color-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.item-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.item-foot select.input { width: auto; max-width: 10rem; }
+.item-actions { display: flex; align-items: center; gap: 0.125rem; transition: opacity 0.15s; }
+/* Row actions appear on hover or keyboard focus; always on touch and for agents. */
+@media (hover: hover) {
+  .item-card .item-actions { opacity: 0; }
+  .item-card:hover .item-actions, .item-card:focus-within .item-actions, .item-card .item-actions.shown { opacity: 1; }
+}
+[data-agent] .item-card .item-actions { opacity: 1; }
+
+/* The add and edit form inside a column. */
+.item-form { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--edge-rest); }
+.column > .item-form { margin-top: 0.5rem; }
+.item-card-editing { padding: 0; box-shadow: none; }
+
+/* Agent/touch mode: larger interactive targets (data-agent set on <html>). */
+[data-agent] button,
+[data-agent] input,
+[data-agent] select {
+  min-height: 2.75rem;
+}
+
+/* Phones: inputs never render below 16px (iOS zooms otherwise). */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* ── The standalone sidebar (SDK <AppNav>) brought to the shell spec ──────
+   @clawnify/app injects its own <style> inside <aside class="cn-nav"> and
+   reads --surface / --sunken / --primary / --muted with hard-coded fallbacks,
+   none of which are the --color-* names this app defines. An inline <style>
+   later in the DOM beats a same-specificity rule from the bundle, so these
+   are written at `aside.cn-nav …` specificity.
+
+   That specificity is also the trap: `aside.cn-nav` (0,1,1) outranks the
+   SDK's `.cn-nav` (0,1,0) at every width, so anything about the rail's
+   GEOMETRY lives in the min-width block below, or it also lands on the
+   horizontal strip the SDK draws on a phone. Only paint and type are global. */
+aside.cn-nav {
+  background: var(--color-surface-sunken);
+  color: var(--color-foreground);
+}
+aside.cn-nav .cn-nav-brand {
+  height: 2.5rem;                       /* = the page toolbar, so the rule runs across */
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+aside.cn-nav a.cn-nav-brand:hover { background: var(--hover); }
+aside.cn-nav .cn-nav-brand > svg { color: var(--color-accent); }
+aside.cn-nav .cn-nav-eyebrow {
+  margin: 0 0 0.125rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+aside.cn-nav .cn-nav-item {
+  height: 1.75rem;                      /* 28px rows */
+  padding: 0 1rem 0 0.5rem;
+  gap: 0.375rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-foreground);
+}
+aside.cn-nav .cn-nav-item:hover { background: var(--hover); }
+aside.cn-nav .cn-nav-item[data-active] {
+  background: var(--active);            /* neutral, not the accent */
+  color: var(--color-foreground);
+  font-weight: 500;
+}
+aside.cn-nav .cn-nav-item:focus-visible { outline: 2px solid var(--color-ring); outline-offset: -2px; }
+aside.cn-nav .cn-nav-count { font-size: 0.75rem; color: var(--color-muted); }
+aside.cn-nav .cn-nav-item[data-active] .cn-nav-count { color: var(--color-muted); }
+
+/* The SDK's "Built on Clawnify" card and its "running your own copy" dialog
+   read shadcn names: --color-card for their surface (undefined here, so they
+   fall back to white even in dark mode) and --color-muted as a BACKGROUND,
+   where in this app, as in the design system, `muted` is a text colour. Point
+   their private variables at this app's tokens; element-qualified selectors
+   outrank the SDK's own inline <style>. */
+div.cn-clone-card,
+dialog.cn-clone-dialog {
+  --cn-bg: var(--color-surface);
+  --cn-fg: var(--color-foreground);
+  --cn-sunken: var(--color-surface-sunken);
+  --cn-muted: var(--color-muted);
+}
+
+/* On a phone the SDK hides the brand row, and with it the only way back to
+   the home page (the item marked `home`). Keep it as the strip's first stop. */
+@media (max-width: 767px) {
+  aside.cn-nav .cn-nav-brand {
+    display: flex;
+    flex-shrink: 0;
+    height: 1.75rem;
+    margin: 0.5rem 0 0.5rem 0.75rem;
+    padding: 0 0.625rem;
+    border-bottom: 0;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  aside.cn-nav .cn-nav-brand[data-active] { background: var(--active); }
+  aside.cn-nav .cn-nav-groups { padding-left: 0.25rem; scrollbar-width: none; }
+}
+
+/* Rail geometry: only where the SDK actually draws a rail (see above). */
+@media (min-width: 768px) {
+  aside.cn-nav {
+    width: 275px;
+    border-right: 1px solid var(--color-border);
+  }
+  aside.cn-nav .cn-nav-groups { padding: 0.5rem; }
+  aside.cn-nav .cn-nav-group + .cn-nav-group { margin-top: 0.75rem; }
+  aside.cn-nav .cn-nav-item { margin: 0; }
+  aside.cn-nav .cn-nav-footer { padding: 0.5rem; border-top: 1px solid var(--color-border); }
 }
